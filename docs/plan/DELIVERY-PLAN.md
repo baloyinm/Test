@@ -39,3 +39,9 @@ INTAKE_DRY_RUN (default off), INTAKE_RATE_MAX (5), INTAKE_RATE_WINDOW_SECONDS (6
 4. Legal pages (privacy, terms, refund) need review by an attorney or the Information Officer (POPIA consent wording). Wording is not changed here. Check: sign-off recorded.
 5. UX gate (2026-11-27): rendered check + axe-core `9 page(s) at 320, 390, 1280px: 0 problems, 0 warnings. UX render check OK`; `E2E: 463 checks passed, 0 failed` (first run found 46 failures: gold text on cream below 4.5:1 contrast, contact page without footer, footer heading jump, small consent box and menu button; all fixed in the site). NOT RUN: the source audit (`ux_audit.py`) reads 0 screens because it does not read .astro files; ui/theme-contrast-test not run (site has no theme tokens file); dark scheme not applicable (no dark theme).
 6. Legal sign-off and the Airtable end-to-end test remain with Ntsakisi (items 1 and 4).
+
+## Deployed 2026-12-02 (demo wave)
+- Vercel project `infinae-web`, default address https://infinae-web-ruby.vercel.app (Vercel sign-in on all deployments; owner can switch it off in project settings). Production deploy from main f46d3b8.
+- Intake now saves to the Jarvis Supabase table `public.infinae_intake` (insert-only for the public key, RLS on, no read). Settings in Vercel: INTAKE_DESTINATION=supabase, SUPABASE_URL, SUPABASE_ANON_KEY (publishable key), INTAKE_TABLE. Rows are marked `is_demo` unless INTAKE_IS_DEMO=0. Airtable path stays available (INTAKE_DESTINATION unset).
+- Checked live: home, advisory, contact pages open (200) at 500 and 1280 px; form renders. Table privileges proven by catalogue query (anon: insert only). NOT VERIFIED: a live form POST end to end (the test browser refuses to submit a consent form); `npm test` 12 pass locally.
+- Owner decisions: make the demo public or keep sign-in; legal sign-off; real notification route for new enquiries (none is sent); site `canonical` and `site` in astro.config.mjs still say infinae-web.vercel.app.
