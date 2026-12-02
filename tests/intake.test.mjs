@@ -62,3 +62,15 @@ test('extra Airtable columns are only sent when configured', () => {
   assert.equal(withCols['Area of interest'], 'Advisory');
   assert.equal(withCols.Source, 'contact_page');
 });
+
+import { buildRow, buildRequest } from '../src/lib/supabase-row.js';
+test('supabase row has only set columns and is marked demo', () => {
+  const row = buildRow({ name: 'A', email: 'a@b.co', consent: true, phone: '', message: 'hi' });
+  assert.deepEqual(Object.keys(row).sort(), ['consent', 'email', 'is_demo', 'message', 'name', 'status']);
+  assert.equal(row.is_demo, true);
+});
+test('supabase request posts to rest/v1 with return=minimal', () => {
+  const { url, init } = buildRequest('https://x.supabase.co/', 'k', 'infinae_intake', { name: 'A' });
+  assert.equal(url, 'https://x.supabase.co/rest/v1/infinae_intake');
+  assert.equal(init.headers.Prefer, 'return=minimal');
+});

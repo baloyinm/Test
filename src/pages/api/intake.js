@@ -2,6 +2,7 @@
 import { validateIntake } from '../../lib/intake-validate.js';
 import { createLimiter, clientKey } from '../../lib/rate-limit.js';
 import { buildFields } from '../../lib/airtable-fields.js';
+import { buildRow, buildRequest } from '../../lib/supabase-row.js';
 
 const cfg = (k) => import.meta.env[k] || process.env[k];
 const limiter = createLimiter({
@@ -30,6 +31,16 @@ export const POST = async ({ request }) => {
     }
     // Setting: INTAKE_DRY_RUN=1 validates and answers success without saving anything.
     if (cfg('INTAKE_DRY_RUN') === '1') return json({ success: true, message: 'Thank you. We will be in touch soon.', dryRun: true });
+
+    // Setting INTAKE_DESTINATION=supabase saves to the insert-only table instead of Airtable (default: airtable).
+    if (cfg('INTAKE_DESTINATION') === 'supabase') {
+      const url = cfg('SUPABASE_URL'); const key = cfg('SUPABASE_ANON_KEY');
+      if (!url || !key) return json({ error: 'Server configuration error' }, 500);
+      const { url: u, init } = buildRequest(url, key, cfg('INTAKE_TABLE') || 'infinae_intake', buildRow(data, { demo: cfg('INTAKE_IS_DEMO') !== '0' }));
+      const r = await fetch(u, init);
+      if (!r.ok) { console.error('Supabase insert failed', r.status); return json({ error: 'Failed to save submission' }, 500); }
+      return json({ success: true, message: 'Thank you. We will be in touch soon.' });
+    }
 
     const fields = buildFields(data, {
       AIRTABLE_INTEREST_FIELD: cfg('AIRTABLE_INTEREST_FIELD'),
